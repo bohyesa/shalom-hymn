@@ -1406,17 +1406,17 @@ body:not(.dark-mode) .nav-badge {
 
 .viewer-footer-main {
     min-height: 58px;
-    padding: 6px 10px;
+    padding: 6px 8px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 5px;
 }
 
 .viewer-nav-btn {
-    width: 36px;
-    height: 36px;
-    border-radius: 11px;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
     border: 1px solid var(--border-subtle);
     background: var(--bg-chip);
     color: var(--text-primary);
@@ -1439,7 +1439,7 @@ body:not(.dark-mode) .nav-badge {
 .viewer-center-controls {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     justify-content: center;
     flex: 1;
     min-width: 0;
@@ -1455,14 +1455,14 @@ body:not(.dark-mode) .nav-badge {
 .viewer-footer-actions {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: 1px;
     flex-shrink: 0;
 }
 
 .viewer-footer-actions .ghost-icon-btn.small {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
 }
 
 #viewerFavBtn.active svg {
@@ -1471,17 +1471,17 @@ body:not(.dark-mode) .nav-badge {
 }
 
 .viewer-pill-btn {
-    height: 36px;
-    padding: 0 12px;
+    height: 34px;
+    padding: 0 10px;
     border-radius: 999px;
     border: 1px solid var(--border-subtle);
     background: var(--bg-chip);
     color: var(--text-primary);
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     cursor: pointer;
     white-space: nowrap;
     flex-shrink: 0;
@@ -2030,4 +2030,336 @@ body:not(.dark-mode) .nav-badge {
 .youtube-btn {
     text-decoration: none;
     color: var(--gold-dim);
+}
+
+/* 예배 콘티 드롭다운 선택 버튼 & 팝업 리스트 */
+.conti-picker-btn {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 14px;
+    border: 1px solid var(--gold-border);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.conti-picker-btn:hover {
+    background: var(--bg-surface-hover);
+}
+
+.conti-picker-label {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.conti-picker-count {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold);
+    background: var(--gold-soft);
+    padding: 2px 8px;
+    border-radius: 999px;
+    flex-shrink: 0;
+}
+
+.conti-picker-chevron {
+    color: var(--text-secondary);
+    flex-shrink: 0;
+}
+
+.conti-new-chip {
+    height: 40px;
+    flex-shrink: 0;
+}
+
+.conti-picker-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-bottom: 12px;
+}
+
+.conti-picker-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 14px;
+    border-radius: 16px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.conti-picker-item:hover {
+    background: var(--bg-surface-hover);
+}
+
+.conti-picker-item.active {
+    border-color: var(--gold-border);
+    background: var(--gold-soft);
+}
+
+.conti-picker-check {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-card);
+    color: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.conti-picker-item.active .conti-picker-check {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--text-on-gold);
+}
+
+.conti-picker-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.conti-picker-name-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.conti-picker-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.conti-picker-sub {
+    margin-top: 3px;
+    font-size: 12.2px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.conti-picker-footer {
+    padding: 10px 18px calc(16px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border-subtle);
+    flex-shrink: 0;
+}
+
+.conti-sheet-new-btn {
+    width: 100%;
+    height: 44px;
+    flex: none;
+}
+
+/* ==========================================================================
+   어르신 가독성 개선: 좌우 여백 축소 및 찬송가 제목 글씨 확대
+   ========================================================================== */
+.brand-header {
+    padding: calc(16px + env(safe-area-inset-top)) 12px 10px;
+}
+
+.search-controls {
+    padding: 6px 12px 10px;
+}
+
+.topic-chips-wrap {
+    margin: 0 -12px;
+}
+
+.topic-chips {
+    padding: 2px 12px;
+}
+
+.tab-toolbar,
+.conti-header-bar {
+    padding: 6px 12px 10px;
+}
+
+.conti-summary-card {
+    margin: 0 8px 10px;
+    padding: 14px 14px;
+}
+
+.scroll-area {
+    padding: 4px 8px 22px;
+}
+
+.hymn-card-shell {
+    border-radius: 18px;
+}
+
+.hymn-row {
+    gap: 9px;
+    padding: 15px 6px 15px 10px;
+}
+
+.hymn-row + .hymn-row::before {
+    left: 10px;
+    right: 10px;
+}
+
+.hymn-no-col {
+    width: 44px;
+    padding-right: 0;
+}
+
+.hymn-no-num {
+    font-size: 21.5px;
+}
+
+.hymn-no-unit {
+    font-size: 12px;
+}
+
+.hymn-title {
+    font-size: 18.5px;
+    line-height: 1.32;
+    white-space: normal;
+    word-break: keep-all;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.hymn-meta {
+    font-size: 13.5px;
+}
+
+.hymn-row-actions {
+    gap: 0;
+}
+
+.row-action-btn {
+    width: 29px;
+    height: 34px;
+}
+
+.conti-item-row {
+    gap: 9px;
+    padding: 14px 8px 14px 10px;
+}
+
+.conti-item-row + .conti-item-row::before {
+    left: 10px;
+    right: 10px;
+}
+
+.viewer-title {
+    font-size: 18px;
+}
+
+.viewer-sub {
+    font-size: 13px;
+}
+
+@media (min-width: 640px) {
+    .brand-header {
+        padding: 22px 20px 12px;
+    }
+
+    .search-controls {
+        padding: 6px 20px 12px;
+    }
+
+    .topic-chips-wrap {
+        margin: 0 -20px;
+    }
+
+    .topic-chips {
+        padding: 2px 20px;
+    }
+
+    .scroll-area {
+        padding: 4px 16px 26px;
+    }
+
+    .hymn-row {
+        padding: 16px 16px 16px 18px;
+    }
+}
+
+/* ==========================================================================
+   앱 로딩 스플래시 화면
+   ========================================================================== */
+.app-splash {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background-color: #120F0B;
+    background-image: radial-gradient(75% 45% at 50% 42%, rgba(231, 183, 107, 0.14) 0%, rgba(18, 15, 11, 0) 70%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 1;
+    transition: opacity 0.34s ease, visibility 0.34s ease;
+}
+
+.app-splash.fade-out {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.splash-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    animation: splashPop 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.splash-icon {
+    width: 128px;
+    height: 128px;
+    border-radius: 28px;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65), 0 0 36px rgba(231, 183, 107, 0.16);
+    object-fit: cover;
+}
+
+.splash-loader {
+    width: 96px;
+    height: 3px;
+    border-radius: 999px;
+    background: rgba(231, 183, 107, 0.18);
+    overflow: hidden;
+}
+
+.splash-loader-bar {
+    display: block;
+    width: 45%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #C49956, #F3CA83);
+    animation: splashSlide 1s ease-in-out infinite;
+}
+
+@keyframes splashPop {
+    from { opacity: 0; transform: scale(0.92); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes splashSlide {
+    0% { transform: translateX(-110%); }
+    100% { transform: translateX(240%); }
 }

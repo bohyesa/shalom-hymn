@@ -11,13 +11,27 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
-    <link rel="stylesheet" href="style.css?v=7">
-    <link rel="manifest" href="manifest.json">
-    <link rel="icon" type="image/png" href="icon.png">
-    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="stylesheet" href="style.css?v=8">
+    <link rel="manifest" href="manifest.json?v=8">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=8">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon.png?v=8">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=8">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="보혜사찬송가">
     <meta name="theme-color" content="#120F0B">
 </head>
 <body class="dark-mode">
+    <!-- 앱 로딩 스플래시 화면 -->
+    <div id="appSplash" class="app-splash" role="status" aria-label="보혜사 찬송가 불러오는 중">
+        <div class="splash-inner">
+            <img src="icon.png?v=8" alt="보혜사 찬송가" class="splash-icon" width="128" height="128">
+            <div class="splash-loader" aria-hidden="true">
+                <span class="splash-loader-bar"></span>
+            </div>
+        </div>
+    </div>
+
     <!-- 초대 링크 전용 접근 게이트 -->
     <div id="accessGate" class="access-gate hidden" role="dialog" aria-modal="true" aria-label="초대 링크 확인">
         <div class="gate-card">
@@ -154,7 +168,13 @@
             <!-- 탭 3: 예배 콘티 뷰 -->
             <section id="contiTabView" class="tab-view hidden">
                 <div class="conti-header-bar">
-                    <div id="contiSelectorRow" class="conti-selector-row"></div>
+                    <button id="contiPickerBtn" class="conti-picker-btn" type="button" aria-haspopup="dialog" aria-label="예배 콘티 선택">
+                        <span id="contiPickerLabel" class="conti-picker-label">주일 예배 콘티</span>
+                        <span id="contiPickerCount" class="conti-picker-count">0곡</span>
+                        <svg class="conti-picker-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
                     <button id="newContiBtn" class="topic-chip conti-new-chip" type="button">+ 새 콘티</button>
                 </div>
 
@@ -186,22 +206,6 @@
                                 </svg>
                             </button>
                         </div>
-                    </div>
-
-                    <div class="conti-primary-actions">
-                        <button id="startContiPlayBtn" class="gold-primary-btn" type="button">
-                            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                                <polygon points="6 4 20 12 6 20 6 4"></polygon>
-                            </svg>
-                            <span>예배 순서대로 보기</span>
-                        </button>
-                        <button id="openContiAddModalBtn" class="outline-warm-btn" type="button">
-                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
-                                <line x1="12" y1="5" x2="12" y2="19"></line>
-                                <line x1="5" y1="12" x2="19" y2="12"></line>
-                            </svg>
-                            <span>찬송 추가</span>
-                        </button>
                     </div>
                 </div>
 
@@ -310,26 +314,6 @@
 
             <!-- 뷰어 하단 컨트롤 바 -->
             <footer class="viewer-footer">
-                <div id="viewerScoreStrip" class="viewer-score-strip">
-                    <button id="scoreToneBtn" class="viewer-pill-btn compact" type="button" title="악보 색상 전환 (야간/미색/원본)">
-                        <span id="scoreToneDot" class="tone-dot tone-night"></span>
-                        <span id="scoreToneLabel">야간</span>
-                    </button>
-
-                    <button id="fitToggleBtn" class="viewer-pill-btn compact" type="button" title="화면 맞춤 방식 전환">
-                        <svg id="fitIconWidth" class="hidden" viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
-                            <path d="M4 9h2v6H4zm14 0h2v6h-2zM8 13h8v-2H8z"/>
-                        </svg>
-                        <svg id="fitIconEntire" viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
-                            <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
-                        </svg>
-                        <svg id="fitIconImmersive" class="hidden" viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
-                            <path d="M5 5h5V3H3v7h2V5zm14 0v5h2V3h-7v2h5zm0 14h-5v2h7v-7h-2v5zM5 14H3v7h7v-2H5v-5z"/>
-                        </svg>
-                        <span id="fitModeLabel">맞춤</span>
-                    </button>
-                </div>
-
                 <div class="viewer-footer-main">
                     <button id="prevBtn" class="viewer-nav-btn" type="button" title="이전 곡" aria-label="이전 곡">
                         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -374,6 +358,12 @@
                             <button id="viewerFavBtn" class="ghost-icon-btn small" type="button" title="즐겨찾기" aria-label="즐겨찾기">
                                 <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
                                     <polygon points="12 2.6 15.05 8.78 21.88 9.78 16.94 14.6 18.1 21.4 12 18.19 5.9 21.4 7.06 14.6 2.12 9.78 8.95 8.78 12 2.6"></polygon>
+                                </svg>
+                            </button>
+                            <button id="viewerHomeBtn" class="ghost-icon-btn small" type="button" title="홈으로 이동" aria-label="홈으로 이동">
+                                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 10.5L12 3l9 7.5"></path>
+                                    <path d="M5.5 9.5V20a1 1 0 0 0 1 1h4v-5.5h3V21h4a1 1 0 0 0 1-1V9.5"></path>
                                 </svg>
                             </button>
                         </div>
@@ -517,12 +507,32 @@
             </div>
         </div>
 
+        <!-- ===================== 예배 콘티 목록 선택 팝업 ===================== -->
+        <div id="contiPickerOverlay" class="sheet-overlay hidden" role="dialog" aria-modal="true" aria-label="예배 콘티 목록">
+            <div class="bottom-sheet">
+                <div class="sheet-handle"></div>
+                <div class="sheet-header">
+                    <h3 id="contiPickerSheetTitle">예배 콘티 목록</h3>
+                    <button id="closeContiPickerBtn" class="ghost-icon-btn small" type="button" aria-label="닫기">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <div id="contiPickerList" class="sheet-body conti-picker-list"></div>
+                <div class="conti-picker-footer">
+                    <button id="sheetNewContiBtn" class="gold-primary-btn conti-sheet-new-btn" type="button">+ 새 예배 콘티 만들기</button>
+                </div>
+            </div>
+        </div>
+
         <!-- 토스트 알림 -->
         <div id="toast" class="toast" role="status" aria-live="polite"></div>
     </div>
 
     <script src="hymns.js"></script>
     <script src="topics.js"></script>
-    <script src="app.js?v=7"></script>
+    <script src="app.js?v=8"></script>
 </body>
 </html>

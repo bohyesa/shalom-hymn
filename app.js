@@ -127,7 +127,14 @@ document.addEventListener('DOMContentLoaded', () => {
         favHymnList: document.getElementById('favHymnList'),
 
         // Conti tab
-        contiSelectorRow: document.getElementById('contiSelectorRow'),
+        contiPickerBtn: document.getElementById('contiPickerBtn'),
+        contiPickerLabel: document.getElementById('contiPickerLabel'),
+        contiPickerCount: document.getElementById('contiPickerCount'),
+        contiPickerOverlay: document.getElementById('contiPickerOverlay'),
+        contiPickerSheetTitle: document.getElementById('contiPickerSheetTitle'),
+        closeContiPickerBtn: document.getElementById('closeContiPickerBtn'),
+        contiPickerList: document.getElementById('contiPickerList'),
+        sheetNewContiBtn: document.getElementById('sheetNewContiBtn'),
         newContiBtn: document.getElementById('newContiBtn'),
         activeContiTitle: document.getElementById('activeContiTitle'),
         activeContiMeta: document.getElementById('activeContiMeta'),
@@ -151,6 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
         viewerSearchResults: document.getElementById('viewerSearchResults'),
         viewerContiBtn: document.getElementById('viewerContiBtn'),
         viewerFavBtn: document.getElementById('viewerFavBtn'),
+        viewerHomeBtn: document.getElementById('viewerHomeBtn'),
         contiBanner: document.getElementById('contiBanner'),
         contiBannerText: document.getElementById('contiBannerText'),
         exitContiModeBtn: document.getElementById('exitContiModeBtn'),
@@ -758,21 +766,64 @@ document.addEventListener('DOMContentLoaded', () => {
         addHymnToActiveConti(no, role);
     }
 
+    function renderContiPickerSheet() {
+        if (!UI.contiPickerList) return;
+        const activeConti = getActiveConti();
+        if (UI.contiPickerSheetTitle) {
+            UI.contiPickerSheetTitle.textContent = `예배 콘티 목록 (${state.contis.length})`;
+        }
+
+        UI.contiPickerList.innerHTML = state.contis.map((c) => {
+            const isActive = c.id === activeConti.id;
+            const previewNames = c.items.slice(0, 2).map((it) => {
+                const h = hymnByNo.get(it.no);
+                return h ? `${h.no}장 ${h.title}` : `${it.no}장`;
+            }).join(' · ');
+            const subText = c.items.length > 0
+                ? `${previewNames}${c.items.length > 2 ? ` 외 ${c.items.length - 2}곡` : ''}`
+                : '담긴 찬송이 없습니다';
+
+            return `
+                <div class="conti-picker-item ${isActive ? 'active' : ''}" data-pick-conti-id="${escapeHtml(c.id)}">
+                    <span class="conti-picker-check" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </span>
+                    <div class="conti-picker-info">
+                        <div class="conti-picker-name-row">
+                            <span class="conti-picker-name">${escapeHtml(c.name)}</span>
+                            <span class="conti-picker-count">${c.items.length}곡</span>
+                        </div>
+                        <div class="conti-picker-sub">${escapeHtml(subText)}</div>
+                    </div>
+                    ${state.contis.length > 1 ? `
+                        <button type="button" class="ghost-icon-btn small danger" data-delete-conti-id="${escapeHtml(c.id)}" title="콘티 삭제" aria-label="콘티 삭제">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                                <path d="M10 11v6"></path>
+                                <path d="M14 11v6"></path>
+                            </svg>
+                        </button>
+                    ` : ''}
+                </div>
+            `;
+        }).join('');
+    }
+
     function renderContiTab() {
         const activeConti = getActiveConti();
         UI.brandAccentText.textContent = String(state.contis.length);
 
-        UI.contiSelectorRow.innerHTML = state.contis.map((c) => `
-            <button type="button" class="topic-chip ${c.id === activeConti.id ? 'active' : ''}" data-conti-id="${escapeHtml(c.id)}">
-                ${escapeHtml(c.name)} (${c.items.length})
-            </button>
-        `).join('');
+        if (UI.contiPickerLabel) UI.contiPickerLabel.textContent = activeConti.name;
+        if (UI.contiPickerCount) UI.contiPickerCount.textContent = `${activeConti.items.length}곡`;
 
         UI.activeContiTitle.textContent = activeConti.name;
         UI.activeContiMeta.textContent = activeConti.items.length > 0
             ? `총 ${activeConti.items.length}곡 · 순서를 조정하거나 바로 예배에 사용하세요`
             : '찬송을 추가해 나만의 예배 콘티를 구성해 보세요';
-        UI.startContiPlayBtn.disabled = activeConti.items.length === 0;
+        if (UI.startContiPlayBtn) UI.startContiPlayBtn.disabled = activeConti.items.length === 0;
         UI.deleteContiBtn.classList.toggle('hidden', state.contis.length <= 1);
 
         if (activeConti.items.length === 0) {
@@ -789,7 +840,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         </svg>
                     </div>
                     <div class="empty-title">아직 담긴 찬송이 없습니다</div>
-                    <div class="empty-desc">위의 '찬송 추가' 버튼이나 목록의 + 버튼으로 예배 순서를 채워보세요.</div>
+                    <div class="empty-desc">찾기 목록이나 악보 화면의 + 버튼으로 예배 순서를 채워보세요.</div>
                 </div>
             `;
             return;
@@ -1063,8 +1114,8 @@ document.addEventListener('DOMContentLoaded', () => {
         UI.viewModeLabel.textContent = isLyrics ? '악보' : '가사';
 
         if (UI.viewerScoreStrip) UI.viewerScoreStrip.classList.toggle('hidden', isLyrics);
-        UI.scoreToneBtn.classList.toggle('hidden', isLyrics);
-        UI.fitToggleBtn.classList.toggle('hidden', isLyrics);
+        if (UI.scoreToneBtn) UI.scoreToneBtn.classList.toggle('hidden', isLyrics);
+        if (UI.fitToggleBtn) UI.fitToggleBtn.classList.toggle('hidden', isLyrics);
 
         if (state.currentHymn && !UI.viewerView.classList.contains('hidden')) {
             if (isLyrics) {
@@ -1321,15 +1372,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // 예배 콘티 이벤트
-    UI.contiSelectorRow.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-conti-id]');
-        if (!btn) return;
-        state.activeContiId = btn.dataset.contiId;
-        saveContis();
-        renderContiTab();
-    });
-
-    UI.newContiBtn.addEventListener('click', () => {
+    function createNewContiPrompt() {
         const today = new Date();
         const defaultName = `${today.getMonth() + 1}/${today.getDate()} 예배 콘티`;
         const name = window.prompt('새 예배 콘티 이름을 입력하세요:', defaultName);
@@ -1339,8 +1382,61 @@ document.addEventListener('DOMContentLoaded', () => {
         state.activeContiId = newConti.id;
         saveContis();
         renderContiTab();
+        if (UI.contiPickerOverlay) UI.contiPickerOverlay.classList.add('hidden');
         showToast(`'${newConti.name}' 생성됨`);
-    });
+    }
+
+    if (UI.contiPickerBtn) {
+        UI.contiPickerBtn.addEventListener('click', () => {
+            renderContiPickerSheet();
+            if (UI.contiPickerOverlay) UI.contiPickerOverlay.classList.remove('hidden');
+        });
+    }
+
+    if (UI.closeContiPickerBtn) {
+        UI.closeContiPickerBtn.addEventListener('click', () => {
+            if (UI.contiPickerOverlay) UI.contiPickerOverlay.classList.add('hidden');
+        });
+    }
+
+    if (UI.contiPickerOverlay) {
+        UI.contiPickerOverlay.addEventListener('click', (e) => {
+            if (e.target === UI.contiPickerOverlay) UI.contiPickerOverlay.classList.add('hidden');
+        });
+    }
+
+    if (UI.contiPickerList) {
+        UI.contiPickerList.addEventListener('click', (e) => {
+            const delBtn = e.target.closest('[data-delete-conti-id]');
+            if (delBtn) {
+                e.stopPropagation();
+                if (state.contis.length <= 1) return;
+                const targetId = delBtn.dataset.deleteContiId;
+                const target = state.contis.find((c) => c.id === targetId);
+                if (!target || !window.confirm(`'${target.name}' 콘티를 삭제할까요?`)) return;
+                state.contis = state.contis.filter((c) => c.id !== targetId);
+                if (state.activeContiId === targetId) {
+                    state.activeContiId = state.contis[0].id;
+                }
+                saveContis();
+                renderContiTab();
+                renderContiPickerSheet();
+                showToast('콘티가 삭제되었습니다');
+                return;
+            }
+            const item = e.target.closest('[data-pick-conti-id]');
+            if (!item) return;
+            state.activeContiId = item.dataset.pickContiId;
+            saveContis();
+            renderContiTab();
+            if (UI.contiPickerOverlay) UI.contiPickerOverlay.classList.add('hidden');
+        });
+    }
+
+    UI.newContiBtn.addEventListener('click', createNewContiPrompt);
+    if (UI.sheetNewContiBtn) {
+        UI.sheetNewContiBtn.addEventListener('click', createNewContiPrompt);
+    }
 
     UI.renameContiBtn.addEventListener('click', () => {
         const conti = getActiveConti();
@@ -1387,20 +1483,24 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    UI.startContiPlayBtn.addEventListener('click', () => {
-        const conti = getActiveConti();
-        if (!conti || conti.items.length === 0) return;
-        openViewer(conti.items[0].no, { contiPlay: true, contiIndex: 0 });
-    });
+    if (UI.startContiPlayBtn) {
+        UI.startContiPlayBtn.addEventListener('click', () => {
+            const conti = getActiveConti();
+            if (!conti || conti.items.length === 0) return;
+            openViewer(conti.items[0].no, { contiPlay: true, contiIndex: 0 });
+        });
+    }
 
-    UI.openContiAddModalBtn.addEventListener('click', () => {
-        const conti = getActiveConti();
-        UI.contiAddTitle.textContent = `'${conti.name}'에 찬송 추가`;
-        UI.contiAddSearchInput.value = '';
-        renderContiAddResults();
-        UI.contiAddOverlay.classList.remove('hidden');
-        setTimeout(() => UI.contiAddSearchInput.focus(), 60);
-    });
+    if (UI.openContiAddModalBtn) {
+        UI.openContiAddModalBtn.addEventListener('click', () => {
+            const conti = getActiveConti();
+            UI.contiAddTitle.textContent = `'${conti.name}'에 찬송 추가`;
+            UI.contiAddSearchInput.value = '';
+            renderContiAddResults();
+            UI.contiAddOverlay.classList.remove('hidden');
+            setTimeout(() => UI.contiAddSearchInput.focus(), 60);
+        });
+    }
 
     UI.closeContiAddBtn.addEventListener('click', () => UI.contiAddOverlay.classList.add('hidden'));
     UI.contiAddOverlay.addEventListener('click', (e) => {
@@ -1466,6 +1566,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 뷰어 컨트롤
     UI.viewerBackBtn.addEventListener('click', closeViewer);
+    if (UI.viewerHomeBtn) {
+        UI.viewerHomeBtn.addEventListener('click', () => {
+            closeViewer();
+            switchTab('search');
+            if (UI.hymnScrollArea) UI.hymnScrollArea.scrollTop = 0;
+        });
+    }
     UI.exitContiModeBtn.addEventListener('click', () => {
         state.contiPlayMode = false;
         updateViewerHeader();
@@ -1522,11 +1629,15 @@ document.addEventListener('DOMContentLoaded', () => {
         localStorage.setItem('hymn_viewMode', state.viewMode);
         updateViewModeUI();
     });
-    UI.scoreToneBtn.addEventListener('click', () => {
-        const idx = SCORE_TONES.indexOf(state.scoreTone);
-        applyScoreTone(SCORE_TONES[(idx + 1) % SCORE_TONES.length], true);
-    });
-    UI.fitToggleBtn.addEventListener('click', cycleDisplayMode);
+    if (UI.scoreToneBtn) {
+        UI.scoreToneBtn.addEventListener('click', () => {
+            const idx = SCORE_TONES.indexOf(state.scoreTone);
+            applyScoreTone(SCORE_TONES[(idx + 1) % SCORE_TONES.length], true);
+        });
+    }
+    if (UI.fitToggleBtn) {
+        UI.fitToggleBtn.addEventListener('click', cycleDisplayMode);
+    }
 
     UI.fontDecBtn.addEventListener('click', () => {
         state.lyricsFontSize = Math.max(15, state.lyricsFontSize - 2);
@@ -1798,7 +1909,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function dismissSplash(startMs) {
+        const splash = document.getElementById('appSplash');
+        if (!splash) return;
+        const elapsed = Date.now() - startMs;
+        const wait = Math.max(0, 520 - elapsed);
+        setTimeout(() => {
+            splash.classList.add('fade-out');
+            setTimeout(() => splash.classList.add('hidden'), 360);
+        }, wait);
+    }
+
     async function bootstrapWithGate() {
+        const splashStart = Date.now();
         const accessGate = document.getElementById('accessGate');
         const gateForm = document.getElementById('gateForm');
         const gateKeyInput = document.getElementById('gateKeyInput');
@@ -1813,6 +1936,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (accessGate) accessGate.classList.add('hidden');
             UI.app.classList.remove('hidden');
             init();
+            dismissSplash(splashStart);
             return;
         }
 
@@ -1822,6 +1946,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (urlKey && gateError) {
             gateError.classList.remove('hidden');
         }
+        dismissSplash(splashStart);
 
         if (gateForm) {
             gateForm.addEventListener('submit', async (e) => {

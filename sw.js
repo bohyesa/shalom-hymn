@@ -1,12 +1,16 @@
-const CACHE_NAME = 'hymn-558-v7';
+const CACHE_NAME = 'hymn-558-v8';
 const ASSETS = [
   './',
   'index.html',
-  'style.css?v=7',
-  'app.js?v=7',
+  'style.css?v=8',
+  'app.js?v=8',
   'hymns.js',
   'topics.js',
-  'manifest.json',
+  'manifest.json?v=8',
+  'icon.png?v=8',
+  'icon-192.png?v=8',
+  'apple-touch-icon.png?v=8',
+  'icon-maskable.png?v=8',
   'old_new_index/index.csv'
 ];
 
