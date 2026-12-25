@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <title>통일찬송가 558 — 검색부터 예배 콘티까지</title>
+    <meta name="description" content="통일찬송가 558곡 전곡 수록. 번호·제목·초성·주제·새찬송가 대조 검색과 즐겨찾기, 예배 콘티 관리까지 지원하는 모바일 최적화 웹 앱">
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="통일찬송가 558">
+    <meta property="og:description" content="번호·제목·주제로 찾아 예배 콘티까지. 통일찬송가 558곡 전곡 악보 및 가사 웹 앱">
+    <meta property="og:image" content="icon.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+    <link rel="stylesheet" href="style.css?v=3">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <meta name="theme-color" content="#120F0B">
+</head>
+<body class="dark-mode">
+    <div id="app">
+        <!-- ===================== 메인 쉘 (찾기 / 즐겨찾기 / 예배 콘티) ===================== -->
+        <div id="mainShell" class="main-shell">
+            <!-- 상단 헤더 -->
+            <header id="brandHeader" class="brand-header">
+                <div class="brand-top">
+                    <div class="brand-titles">
+                        <h1 class="brand-heading">
+                            <span id="brandMainText">통일찬송가</span>
+                            <span id="brandAccentText" class="brand-accent">558</span>
+                        </h1>
+                        <p id="brandSubtitle" class="brand-subtitle">번호·제목·주제로 찾아 예배 콘티까지</p>
+                    </div>
+                    <div class="brand-actions">
+                        <button id="settingsBtn" class="ghost-icon-btn" type="button" aria-label="설정 열기" title="설정">
+                            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="3"></circle>
+                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 탭 1: 찾기 뷰 -->
+            <section id="searchTabView" class="tab-view">
+                <div class="search-controls">
+                    <div class="search-box">
+                        <svg class="search-box-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="7.5"></circle>
+                            <line x1="20" y1="20" x2="16.4" y2="16.4"></line>
+                        </svg>
+                        <input
+                            type="text"
+                            id="mainSearchInput"
+                            placeholder="번호·제목·초성 (예: 305, ㄴㄱㅇ)"
+                            autocomplete="off"
+                            inputmode="search"
+                        >
+                        <button id="clearSearchBtn" class="clear-search-btn hidden" type="button" aria-label="검색어 지우기">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                        <div class="search-inline-toggles">
+                            <button id="newHymnToggle" class="mini-pill" type="button" title="새찬송가 번호로 찾기">새</button>
+                            <button id="lyricsSearchToggle" class="mini-pill" type="button" title="가사 내용까지 검색">가사</button>
+                        </div>
+                    </div>
+
+                    <!-- 주제 필터 칩 바 -->
+                    <div class="topic-chips-wrap">
+                        <div id="topicChips" class="topic-chips" role="tablist" aria-label="찬송가 주제 필터">
+                            <button class="topic-chip active" data-action="all" type="button">전체</button>
+                            <button id="topicDropdownChip" class="topic-chip topic-dropdown-chip" data-action="picker" type="button">
+                                <span id="topicDropdownLabel">주제 전체</span>
+                                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </button>
+                            <!-- 빠른 주제 칩들이 JS로 렌더링됨 -->
+                        </div>
+                    </div>
+
+                    <!-- 결과 수 + 즐겨찾기만 토글 -->
+                    <div class="list-meta-bar">
+                        <span id="listCountText" class="list-count-text">전체 558곡</span>
+                        <button id="favOnlyChip" class="fav-only-chip" type="button" aria-pressed="false">
+                            <svg class="star-outline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                                <polygon points="12 2.6 15.05 8.78 21.88 9.78 16.94 14.6 18.1 21.4 12 18.19 5.9 21.4 7.06 14.6 2.12 9.78 8.95 8.78 12 2.6"></polygon>
+                            </svg>
+                            <span>즐겨찾기만</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 찬송가 카드 리스트 -->
+                <div id="hymnScrollArea" class="scroll-area">
+                    <div id="hymnCardShell" class="hymn-card-shell">
+                        <div id="hymnList" class="hymn-list"></div>
+                    </div>
+                </div>
+
+                <!-- 빠른 번호 이동 레일 -->
+                <div id="fastScrollRail" class="fast-scroll-rail" aria-label="빠른 번호 이동">
+                    <button type="button" class="rail-dot" data-target="1">1</button>
+                    <button type="button" class="rail-dot" data-target="100">100</button>
+                    <button type="button" class="rail-dot" data-target="200">200</button>
+                    <button type="button" class="rail-dot" data-target="300">300</button>
+                    <button type="button" class="rail-dot" data-target="400">400</button>
+                    <button type="button" class="rail-dot" data-target="500">500</button>
+                </div>
+            </section>
+
+            <!-- 탭 2: 즐겨찾기 뷰 -->
+            <section id="favoritesTabView" class="tab-view hidden">
+                <div class="tab-toolbar">
+                    <span id="favTabCount" class="list-count-text">저장된 찬송 0곡</span>
+                    <button id="addAllFavsToContiBtn" class="subtle-action-btn hidden" type="button">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        <span>콘티에 담기</span>
+                    </button>
+                </div>
+                <div class="scroll-area">
+                    <div id="favCardShell" class="hymn-card-shell">
+                        <div id="favHymnList" class="hymn-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 탭 3: 예배 콘티 뷰 -->
+            <section id="contiTabView" class="tab-view hidden">
+                <div class="conti-header-bar">
+                    <div id="contiSelectorRow" class="conti-selector-row"></div>
+                    <button id="newContiBtn" class="topic-chip conti-new-chip" type="button">+ 새 콘티</button>
+                </div>
+
+                <div class="conti-summary-card">
+                    <div class="conti-summary-top">
+                        <div>
+                            <h2 id="activeContiTitle" class="conti-title">주일 예배 콘티</h2>
+                            <p id="activeContiMeta" class="conti-meta">0곡 · 순서를 구성해 예배에 바로 사용하세요</p>
+                        </div>
+                        <div class="conti-summary-icons">
+                            <button id="renameContiBtn" class="ghost-icon-btn small" type="button" title="콘티 이름 수정" aria-label="콘티 이름 수정">
+                                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 20h9"></path>
+                                    <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                                </svg>
+                            </button>
+                            <button id="copyContiBtn" class="ghost-icon-btn small" type="button" title="콘티 텍스트 복사" aria-label="콘티 복사">
+                                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                            </button>
+                            <button id="deleteContiBtn" class="ghost-icon-btn small danger" type="button" title="콘티 삭제" aria-label="콘티 삭제">
+                                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                                    <path d="M10 11v6"></path>
+                                    <path d="M14 11v6"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="conti-primary-actions">
+                        <button id="startContiPlayBtn" class="gold-primary-btn" type="button">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                            </svg>
+                            <span>예배 순서대로 보기</span>
+                        </button>
+                        <button id="openContiAddModalBtn" class="outline-warm-btn" type="button">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            <span>찬송 추가</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="scroll-area">
+                    <div id="contiListShell" class="hymn-card-shell">
+                        <div id="contiItemsList" class="conti-items-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 하단 네비게이션 바 -->
+            <nav class="bottom-nav" aria-label="하단 탐색">
+                <button class="nav-tab active" data-tab="search" type="button">
+                    <span class="nav-icon-wrap">
+                        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+                        </svg>
+                    </span>
+                    <span class="nav-label">찾기</span>
+                </button>
+                <button class="nav-tab" data-tab="favorites" type="button">
+                    <span class="nav-icon-wrap">
+                        <svg class="nav-star-svg" viewBox="0 0 24 24" width="23" height="23" fill="currentColor">
+                            <path d="M12 2.6l2.93 5.94 6.55.95-4.74 4.62 1.12 6.52L12 17.55l-5.86 3.08 1.12-6.52L2.52 9.49l6.55-.95L12 2.6z"></path>
+                        </svg>
+                        <span id="navFavBadge" class="nav-badge hidden">0</span>
+                    </span>
+                    <span class="nav-label">즐겨찾기</span>
+                </button>
+                <button class="nav-tab" data-tab="conti" type="button">
+                    <span class="nav-icon-wrap">
+                        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <circle cx="4.5" cy="7" r="1.2" fill="currentColor" stroke="none"></circle>
+                            <line x1="9" y1="7" x2="20" y2="7"></line>
+                            <circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"></circle>
+                            <line x1="9" y1="12" x2="20" y2="12"></line>
+                            <circle cx="4.5" cy="17" r="1.2" fill="currentColor" stroke="none"></circle>
+                            <line x1="9" y1="17" x2="20" y2="17"></line>
+                        </svg>
+                        <span id="navContiBadge" class="nav-badge hidden">0</span>
+                    </span>
+                    <span class="nav-label">예배 콘티</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- ===================== 악보 / 가사 전체 뷰어 ===================== -->
+        <section id="viewerView" class="viewer-view hidden" aria-label="찬송가 뷰어">
+            <header class="viewer-header">
+                <button id="viewerBackBtn" class="ghost-icon-btn" type="button" aria-label="목록으로 돌아가기">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                </button>
+                <div class="viewer-title-group">
+                    <div id="viewerTitle" class="viewer-title">1장 만복의 근원 하나님</div>
+                    <div id="viewerSub" class="viewer-sub">새 1장 · 송영, 예배</div>
+                </div>
+                <div class="viewer-header-actions">
+                    <button id="viewerQuickSearchBtn" class="ghost-icon-btn small" type="button" title="빠른 번호 이동" aria-label="빠른 번호 이동">
+                        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+                        </svg>
+                    </button>
+                    <button id="viewerContiBtn" class="ghost-icon-btn small" type="button" title="예배 콘티에 추가" aria-label="예배 콘티에 추가">
+                        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                    </button>
+                    <button id="viewerFavBtn" class="ghost-icon-btn small" type="button" title="즐겨찾기" aria-label="즐겨찾기">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+                            <polygon points="12 2.6 15.05 8.78 21.88 9.78 16.94 14.6 18.1 21.4 12 18.19 5.9 21.4 7.06 14.6 2.12 9.78 8.95 8.78 12 2.6"></polygon>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- 뷰어 내부 빠른 검색 바 (토글형) -->
+            <div id="viewerQuickSearchBar" class="viewer-quick-search hidden">
+                <div class="search-box compact">
+                    <svg class="search-box-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+                    </svg>
+                    <input type="text" id="viewerSearchInput" placeholder="장 번호·제목·초성으로 바로 이동" autocomplete="off">
+                    <button id="closeViewerSearchBtn" class="clear-search-btn" type="button" aria-label="닫기">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <div id="viewerSearchResults" class="viewer-search-results hidden"></div>
+            </div>
+
+            <!-- 콘티 재생 중 배너 -->
+            <div id="contiBanner" class="conti-banner hidden">
+                <span id="contiBannerText">주일 예배 콘티 · 1 / 4</span>
+                <button id="exitContiModeBtn" class="conti-banner-exit" type="button">일반 보기로</button>
+            </div>
+
+            <main id="viewerBody" class="viewer-body">
+                <!-- 악보 영역 -->
+                <div id="scoreContainer" class="score-container">
+                    <div id="imageCanvas" class="image-canvas"></div>
+                </div>
+
+                <!-- 가사 영역 -->
+                <div id="lyricsContainer" class="lyrics-container hidden">
+                    <div class="lyrics-toolbar">
+                        <div id="lyricsBadge" class="lyrics-hymn-badge"></div>
+                        <div class="lyrics-font-controls">
+                            <button id="fontDecBtn" class="font-ctrl-btn" type="button" title="글자 작게">가-</button>
+                            <span id="fontScaleDisplay" class="font-scale-text">보통</span>
+                            <button id="fontIncBtn" class="font-ctrl-btn" type="button" title="글자 크게">가+</button>
+                        </div>
+                    </div>
+                    <div id="lyricsContent" class="lyrics-content"></div>
+                </div>
+            </main>
+
+            <!-- 뷰어 하단 컨트롤 바 -->
+            <footer class="viewer-footer">
+                <button id="prevBtn" class="viewer-nav-btn" type="button" title="이전 곡" aria-label="이전 곡">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+
+                <div class="viewer-center-controls">
+                    <button id="viewModeToggleBtn" class="viewer-pill-btn" type="button" title="악보 / 가사 전환">
+                        <svg id="lyricsViewIcon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <line x1="4" y1="7" x2="20" y2="7"></line>
+                            <line x1="4" y1="12" x2="16" y2="12"></line>
+                            <line x1="4" y1="17" x2="13" y2="17"></line>
+                        </svg>
+                        <svg id="scoreViewIcon" class="hidden" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"></path>
+                        </svg>
+                        <span id="viewModeLabel">가사</span>
+                    </button>
+
+                    <button id="scoreToneBtn" class="viewer-pill-btn" type="button" title="악보 색상 전환 (야간/미색/원본)">
+                        <span id="scoreToneDot" class="tone-dot tone-night"></span>
+                        <span id="scoreToneLabel">야간</span>
+                    </button>
+
+                    <button id="fitToggleBtn" class="viewer-pill-btn" type="button" title="화면 맞춤 방식 전환">
+                        <svg id="fitIconWidth" class="hidden" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                            <path d="M4 9h2v6H4zm14 0h2v6h-2zM8 13h8v-2H8z"/>
+                        </svg>
+                        <svg id="fitIconEntire" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                            <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
+                        </svg>
+                        <svg id="fitIconImmersive" class="hidden" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                            <path d="M5 5h5V3H3v7h2V5zm14 0v5h2V3h-7v2h5zm0 14h-5v2h7v-7h-2v5zM5 14H3v7h7v-2H5v-5z"/>
+                        </svg>
+                        <span id="fitModeLabel">맞춤</span>
+                    </button>
+                </div>
+
+                <button id="nextBtn" class="viewer-nav-btn" type="button" title="다음 곡" aria-label="다음 곡">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </button>
+            </footer>
+        </section>
+
+        <!-- ===================== 주제 선택 바텀시트 ===================== -->
+        <div id="topicSheetOverlay" class="sheet-overlay hidden" role="dialog" aria-modal="true" aria-label="주제 선택">
+            <div class="bottom-sheet">
+                <div class="sheet-handle"></div>
+                <div class="sheet-header">
+                    <h3>주제별 찬송가</h3>
+                    <button id="closeTopicSheetBtn" class="ghost-icon-btn small" type="button" aria-label="닫기">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <div id="topicSheetBody" class="sheet-body"></div>
+            </div>
+        </div>
+
+        <!-- ===================== 콘티에 찬송 추가 바텀시트 ===================== -->
+        <div id="contiAddOverlay" class="sheet-overlay hidden" role="dialog" aria-modal="true" aria-label="콘티에 찬송 추가">
+            <div class="bottom-sheet tall">
+                <div class="sheet-handle"></div>
+                <div class="sheet-header">
+                    <h3 id="contiAddTitle">예배 콘티에 찬송 추가</h3>
+                    <button id="closeContiAddBtn" class="ghost-icon-btn small" type="button" aria-label="닫기">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <div class="sheet-search-wrap">
+                    <div class="search-box compact">
+                        <svg class="search-box-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+                        </svg>
+                        <input type="text" id="contiAddSearchInput" placeholder="번호·제목·초성 검색" autocomplete="off">
+                    </div>
+                    <div id="contiRoleChips" class="conti-role-chips">
+                        <button type="button" class="role-chip active" data-role="찬송">찬송</button>
+                        <button type="button" class="role-chip" data-role="입례송">입례송</button>
+                        <button type="button" class="role-chip" data-role="경배">경배</button>
+                        <button type="button" class="role-chip" data-role="봉헌송">봉헌송</button>
+                        <button type="button" class="role-chip" data-role="결단송">결단송</button>
+                        <button type="button" class="role-chip" data-role="축도송">축도송</button>
+                    </div>
+                </div>
+                <div id="contiAddResults" class="sheet-body"></div>
+            </div>
+        </div>
+
+        <!-- ===================== 설정 바텀시트 ===================== -->
+        <div id="settingsOverlay" class="sheet-overlay hidden" role="dialog" aria-modal="true" aria-label="앱 설정">
+            <div class="bottom-sheet compact-sheet">
+                <div class="sheet-handle"></div>
+                <div class="sheet-header">
+                    <h3>보기 및 환경 설정</h3>
+                    <button id="closeSettingsBtn" class="ghost-icon-btn small" type="button" aria-label="닫기">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <div class="sheet-body settings-list">
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-title">다크 성전 테마</div>
+                            <div class="setting-desc">어두운 예배당에서 눈이 편안한 딥 브라운·골드 테마</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="darkModeToggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-title">악보 색상 톤</div>
+                            <div class="setting-desc">예배 환경에 맞춰 악보 배경 색감을 조절합니다</div>
+                        </div>
+                        <select id="scoreToneSelect" class="setting-select">
+                            <option value="night">야간 반전 (눈부심 방지)</option>
+                            <option value="paper">따뜻한 미색 종이</option>
+                            <option value="white">선명한 흰색 원본</option>
+                        </select>
+                    </div>
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-title">악보 화면 맞춤</div>
+                            <div class="setting-desc">뷰어에서 악보를 표시하는 기본 방식</div>
+                        </div>
+                        <select id="fitModeSelect" class="setting-select">
+                            <option value="fit-width">너비 맞춤 (스크롤)</option>
+                            <option value="fit-entire">화면 맞춤 (한눈에)</option>
+                            <option value="fit-immersive">전체 화면 (컨트롤 숨김)</option>
+                        </select>
+                    </div>
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-title">코드 오버레이 표시</div>
+                            <div class="setting-desc">코드 데이터가 있는 악보에 코드 표시</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="chordsToggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 토스트 알림 -->
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </div>
+
+    <script src="hymns.js"></script>
+    <script src="topics.js"></script>
+    <script src="app.js?v=3"></script>
+</body>
+</html>

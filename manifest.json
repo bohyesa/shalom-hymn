@@ -1,0 +1,16 @@
+{
+  "name": "통일찬송가 558",
+  "short_name": "통일찬송가",
+  "description": "번호·제목·주제로 찾아 예배 콘티까지 — 통일찬송가 558곡 전곡 웹 앱",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#120F0B",
+  "theme_color": "#120F0B",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
