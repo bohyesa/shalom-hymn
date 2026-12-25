@@ -117,6 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
         topicDropdownLabel: document.getElementById('topicDropdownLabel'),
         listCountText: document.getElementById('listCountText'),
         favOnlyChip: document.getElementById('favOnlyChip'),
+        searchJumpBar: document.getElementById('searchJumpBar'),
         hymnScrollArea: document.getElementById('hymnScrollArea'),
         hymnList: document.getElementById('hymnList'),
         fastScrollRail: document.getElementById('fastScrollRail'),
@@ -643,7 +644,7 @@ document.addEventListener('DOMContentLoaded', () => {
         else if (state.searchQuery.trim()) label = '검색 결과';
         else if (state.showFavsOnly) label = '즐겨찾기';
 
-        UI.listCountText.textContent = `${label} ${list.length}곡`;
+        if (UI.listCountText) UI.listCountText.textContent = `${label} ${list.length}곡`;
 
         // 빠른 스크롤 레일은 전체 목록(필터 없음)일 때만 표시
         const showRail = !state.searchQuery.trim() && !state.selectedMajor && !state.showFavsOnly && list.length > 80;
@@ -1252,6 +1253,12 @@ document.addEventListener('DOMContentLoaded', () => {
             state.selectedSub = null;
             syncTopicChipState();
             renderSearchList();
+            if (UI.searchJumpBar) {
+                UI.searchJumpBar.querySelectorAll('.fav-jump-btn').forEach((b) => b.classList.remove('active'));
+            }
+            if (UI.hymnScrollArea) {
+                UI.hymnScrollArea.scrollTo({ top: 0, behavior: 'smooth' });
+            }
         } else if (chip.dataset.action === 'picker') {
             renderTopicSheet();
             UI.topicSheetOverlay.classList.remove('hidden');
@@ -1263,13 +1270,54 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // 찾기 화면 100·200·300·400·500번대 바로 이동
+    if (UI.searchJumpBar) {
+        UI.searchJumpBar.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-jump-target]');
+            if (!btn) return;
+            const targetNo = parseInt(btn.dataset.jumpTarget, 10);
+            const rows = Array.from(UI.hymnList.querySelectorAll('.hymn-row'));
+            if (rows.length === 0) return;
+
+            UI.searchJumpBar.querySelectorAll('.fav-jump-btn').forEach((b) => {
+                b.classList.toggle('active', b === btn);
+            });
+
+            let found = rows.find((row) => parseInt(row.dataset.no, 10) >= targetNo);
+            const hasExactRange = rows.some((row) => {
+                const n = parseInt(row.dataset.no, 10);
+                return n >= targetNo && n < targetNo + 100;
+            });
+
+            if (!found) {
+                found = rows[rows.length - 1];
+            }
+
+            if (found && UI.hymnScrollArea) {
+                UI.hymnScrollArea.scrollTo({
+                    top: Math.max(0, found.offsetTop - 8),
+                    behavior: 'smooth'
+                });
+                found.classList.remove('jump-highlight');
+                void found.offsetWidth;
+                found.classList.add('jump-highlight');
+            }
+
+            if (!hasExactRange) {
+                showToast(`${targetNo}번대 곡이 현재 목록에 없어 가까운 위치로 이동했습니다`);
+            }
+        });
+    }
+
     // 즐겨찾기만 토글 칩
-    UI.favOnlyChip.addEventListener('click', () => {
-        state.showFavsOnly = !state.showFavsOnly;
-        UI.favOnlyChip.classList.toggle('active', state.showFavsOnly);
-        UI.favOnlyChip.setAttribute('aria-pressed', String(state.showFavsOnly));
-        renderSearchList();
-    });
+    if (UI.favOnlyChip) {
+        UI.favOnlyChip.addEventListener('click', () => {
+            state.showFavsOnly = !state.showFavsOnly;
+            UI.favOnlyChip.classList.toggle('active', state.showFavsOnly);
+            UI.favOnlyChip.setAttribute('aria-pressed', String(state.showFavsOnly));
+            renderSearchList();
+        });
+    }
 
     // 찬송가 리스트 클릭 (찾기 & 즐겨찾기 공용 핸들러)
     function handleHymnListClick(e) {

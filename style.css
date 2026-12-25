@@ -2511,3 +2511,7 @@ body:not(.dark-mode) .row-action-btn {
         height: 40px;
     }
 }
+
+.fav-jump-bar.in-search {
+    padding: 0;
+}
