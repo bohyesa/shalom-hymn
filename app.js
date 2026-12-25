@@ -415,15 +415,24 @@ document.addEventListener('DOMContentLoaded', () => {
         if (tab === 'search') {
             UI.brandMainText.textContent = '통일찬송가';
             UI.brandAccentText.textContent = '558';
-            UI.brandSubtitle.textContent = '번호·제목·주제로 찾아 예배 콘티까지';
+            if (UI.brandSubtitle) {
+                UI.brandSubtitle.textContent = '';
+                UI.brandSubtitle.classList.add('hidden');
+            }
         } else if (tab === 'favorites') {
             UI.brandMainText.textContent = '즐겨찾기';
             UI.brandAccentText.textContent = String(state.favorites.length);
-            UI.brandSubtitle.textContent = '자주 부르는 찬송가를 모아 바로 열어보세요';
+            if (UI.brandSubtitle) {
+                UI.brandSubtitle.textContent = '자주 부르는 찬송가를 모아 바로 열어보세요';
+                UI.brandSubtitle.classList.remove('hidden');
+            }
         } else if (tab === 'conti') {
             UI.brandMainText.textContent = '예배 콘티';
             UI.brandAccentText.textContent = String(state.contis.length);
-            UI.brandSubtitle.textContent = '예배 순서대로 찬송을 구성하고 바로 넘겨보세요';
+            if (UI.brandSubtitle) {
+                UI.brandSubtitle.textContent = '예배 순서대로 찬송을 구성하고 바로 넘겨보세요';
+                UI.brandSubtitle.classList.remove('hidden');
+            }
         }
 
         renderActiveView();
@@ -1270,6 +1279,22 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    function scrollRowToTop(scrollArea, row, highlight = true) {
+        if (!scrollArea || !row) return;
+        const areaRect = scrollArea.getBoundingClientRect();
+        const rowRect = row.getBoundingClientRect();
+        const targetTop = scrollArea.scrollTop + (rowRect.top - areaRect.top) - 6;
+        scrollArea.scrollTo({
+            top: Math.max(0, targetTop),
+            behavior: 'smooth'
+        });
+        if (highlight) {
+            row.classList.remove('jump-highlight');
+            void row.offsetWidth;
+            row.classList.add('jump-highlight');
+        }
+    }
+
     // 찾기 화면 100·200·300·400·500번대 바로 이동
     if (UI.searchJumpBar) {
         UI.searchJumpBar.addEventListener('click', (e) => {
@@ -1293,15 +1318,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 found = rows[rows.length - 1];
             }
 
-            if (found && UI.hymnScrollArea) {
-                UI.hymnScrollArea.scrollTo({
-                    top: Math.max(0, found.offsetTop - 8),
-                    behavior: 'smooth'
-                });
-                found.classList.remove('jump-highlight');
-                void found.offsetWidth;
-                found.classList.add('jump-highlight');
-            }
+            scrollRowToTop(UI.hymnScrollArea, found, true);
 
             if (!hasExactRange) {
                 showToast(`${targetNo}번대 곡이 현재 목록에 없어 가까운 위치로 이동했습니다`);
@@ -1372,15 +1389,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 found = rows[rows.length - 1];
             }
 
-            if (found && UI.favScrollArea) {
-                UI.favScrollArea.scrollTo({
-                    top: Math.max(0, found.offsetTop - 8),
-                    behavior: 'smooth'
-                });
-                found.classList.remove('jump-highlight');
-                void found.offsetWidth;
-                found.classList.add('jump-highlight');
-            }
+            scrollRowToTop(UI.favScrollArea, found, true);
 
             if (!hasExactRange) {
                 showToast(`${targetNo}번대 즐겨찾기 곡이 없어 가까운 위치로 이동했습니다`);
@@ -1415,7 +1424,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const rows = UI.hymnList.querySelectorAll('.hymn-row');
         for (const row of rows) {
             if (parseInt(row.dataset.no, 10) >= targetNo) {
-                UI.hymnScrollArea.scrollTo({ top: Math.max(0, row.offsetTop - 8), behavior: 'smooth' });
+                scrollRowToTop(UI.hymnScrollArea, row, true);
                 break;
             }
         }

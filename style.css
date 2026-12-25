@@ -2515,3 +2515,33 @@ body:not(.dark-mode) .row-action-btn {
 .fav-jump-bar.in-search {
     padding: 0;
 }
+
+/* ==========================================================================
+   검색 입력창 확대 (어르신 입력 편의성 향상)
+   ========================================================================== */
+.brand-header {
+    padding-bottom: 6px;
+}
+
+.search-box-lg {
+    height: 60px;
+    border-radius: 18px;
+    padding: 0 12px 0 16px;
+    border-color: var(--border-card);
+}
+
+.search-box-lg input {
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.search-box-lg .mini-pill {
+    font-size: 13px;
+    padding: 7px 10px;
+    border-radius: 10px;
+}
+
+.search-box-lg .clear-search-btn {
+    width: 30px;
+    height: 30px;
+}
