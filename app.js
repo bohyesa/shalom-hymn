@@ -124,6 +124,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // Favorites tab
         favTabCount: document.getElementById('favTabCount'),
         addAllFavsToContiBtn: document.getElementById('addAllFavsToContiBtn'),
+        favJumpBar: document.getElementById('favJumpBar'),
+        favScrollArea: document.getElementById('favScrollArea'),
         favHymnList: document.getElementById('favHymnList'),
 
         // Conti tab
@@ -440,17 +442,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 주제 칩 & 주제 바텀시트
     // =========================================================================
     function initTopicChips() {
-        if (!window.hymnTopics || !UI.topicChips) return;
-        const fragment = document.createDocumentFragment();
-        window.hymnTopics.quickMajors.forEach((major) => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'topic-chip';
-            btn.dataset.major = major;
-            btn.textContent = major;
-            fragment.appendChild(btn);
-        });
-        UI.topicChips.appendChild(fragment);
+        if (!UI.topicChips) return;
         syncTopicChipState();
     }
 
@@ -614,19 +606,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
                 <div class="hymn-row-actions">
                     <a class="row-action-btn row-yt-btn" href="${buildYoutubeSearchUrl(hymn)}" target="_blank" rel="noopener noreferrer" data-yt-link="true" title="유튜브에서 이 찬송가 듣기" aria-label="유튜브에서 듣기">
-                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                             <rect x="2.5" y="5.5" width="19" height="13" rx="3.5"></rect>
                             <polygon points="10 9.3 15.5 12 10 14.7 10 9.3" fill="currentColor" stroke="none"></polygon>
                         </svg>
                     </a>
                     <button type="button" class="row-action-btn conti-add-btn ${inConti ? 'in-conti' : ''}" data-conti-no="${hymn.no}" title="${inConti ? '현재 콘티에 담겨 있음' : '예배 콘티에 추가'}" aria-label="콘티에 추가">
                         ${inConti
-                            ? '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>'
-                            : '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>'
+                            ? '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+                            : '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>'
                         }
                     </button>
                     <button type="button" class="row-action-btn row-star-btn ${isFav ? 'is-fav' : ''}" data-fav-no="${hymn.no}" title="즐겨찾기" aria-label="즐겨찾기 토글">
-                        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
                             <polygon points="12 2.6 15.05 8.78 21.88 9.78 16.94 14.6 18.1 21.4 12 18.19 5.9 21.4 7.06 14.6 2.12 9.78 8.95 8.78 12 2.6"></polygon>
                         </svg>
                     </button>
@@ -709,9 +701,9 @@ document.addEventListener('DOMContentLoaded', () => {
             .map((no) => hymnByNo.get(no))
             .filter(Boolean);
 
-        UI.favTabCount.textContent = `저장된 찬송 ${favHymns.length}곡`;
+        if (UI.favTabCount) UI.favTabCount.textContent = `저장된 찬송 ${favHymns.length}곡`;
         UI.brandAccentText.textContent = String(favHymns.length);
-        UI.addAllFavsToContiBtn.classList.toggle('hidden', favHymns.length === 0);
+        if (UI.addAllFavsToContiBtn) UI.addAllFavsToContiBtn.classList.toggle('hidden', favHymns.length === 0);
 
         if (favHymns.length === 0) {
             UI.favHymnList.innerHTML = `
@@ -1306,22 +1298,66 @@ document.addEventListener('DOMContentLoaded', () => {
     UI.hymnList.addEventListener('click', handleHymnListClick);
     UI.favHymnList.addEventListener('click', handleHymnListClick);
 
-    // 즐겨찾기 전체를 콘티에 담기
-    UI.addAllFavsToContiBtn.addEventListener('click', () => {
-        const conti = getActiveConti();
-        if (!conti || state.favorites.length === 0) return;
-        const existing = new Set(conti.items.map((i) => i.no));
-        let added = 0;
-        state.favorites.forEach((no) => {
-            if (!existing.has(no)) {
-                conti.items.push({ no, role: '찬송' });
-                added++;
+    // 즐겨찾기 100·200·300·400·500번대 바로 이동
+    if (UI.favJumpBar) {
+        UI.favJumpBar.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-jump-target]');
+            if (!btn) return;
+            const targetNo = parseInt(btn.dataset.jumpTarget, 10);
+            const rows = Array.from(UI.favHymnList.querySelectorAll('.hymn-row'));
+            if (rows.length === 0) {
+                showToast('저장된 즐겨찾기 찬송이 없습니다');
+                return;
+            }
+
+            UI.favJumpBar.querySelectorAll('.fav-jump-btn').forEach((b) => {
+                b.classList.toggle('active', b === btn);
+            });
+
+            let found = rows.find((row) => parseInt(row.dataset.no, 10) >= targetNo);
+            const hasExactRange = rows.some((row) => {
+                const n = parseInt(row.dataset.no, 10);
+                return n >= targetNo && n < targetNo + 100;
+            });
+
+            if (!found) {
+                found = rows[rows.length - 1];
+            }
+
+            if (found && UI.favScrollArea) {
+                UI.favScrollArea.scrollTo({
+                    top: Math.max(0, found.offsetTop - 8),
+                    behavior: 'smooth'
+                });
+                found.classList.remove('jump-highlight');
+                void found.offsetWidth;
+                found.classList.add('jump-highlight');
+            }
+
+            if (!hasExactRange) {
+                showToast(`${targetNo}번대 즐겨찾기 곡이 없어 가까운 위치로 이동했습니다`);
             }
         });
-        saveContis();
-        showToast(added > 0 ? `'${conti.name}'에 ${added}곡 추가됨` : '이미 모두 콘티에 담겨 있습니다');
-        renderFavoritesTab();
-    });
+    }
+
+    // 즐겨찾기 전체를 콘티에 담기
+    if (UI.addAllFavsToContiBtn) {
+        UI.addAllFavsToContiBtn.addEventListener('click', () => {
+            const conti = getActiveConti();
+            if (!conti || state.favorites.length === 0) return;
+            const existing = new Set(conti.items.map((i) => i.no));
+            let added = 0;
+            state.favorites.forEach((no) => {
+                if (!existing.has(no)) {
+                    conti.items.push({ no, role: '찬송' });
+                    added++;
+                }
+            });
+            saveContis();
+            showToast(added > 0 ? `'${conti.name}'에 ${added}곡 추가됨` : '이미 모두 콘티에 담겨 있습니다');
+            renderFavoritesTab();
+        });
+    }
 
     // 빠른 번호 이동 레일
     UI.fastScrollRail.addEventListener('click', (e) => {
@@ -1585,14 +1621,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (state.currentHymn) toggleHymnInActiveConti(state.currentHymn.no, '찬송');
     });
 
-    UI.viewerQuickSearchBtn.addEventListener('click', () => {
-        const isHidden = UI.viewerQuickSearchBar.classList.toggle('hidden');
-        if (!isHidden) {
-            UI.viewerSearchInput.value = '';
-            UI.viewerSearchResults.classList.add('hidden');
-            UI.viewerSearchInput.focus();
-        }
-    });
+    if (UI.viewerQuickSearchBtn) {
+        UI.viewerQuickSearchBtn.addEventListener('click', () => {
+            const isHidden = UI.viewerQuickSearchBar.classList.toggle('hidden');
+            if (!isHidden) {
+                UI.viewerSearchInput.value = '';
+                UI.viewerSearchResults.classList.add('hidden');
+                UI.viewerSearchInput.focus();
+            }
+        });
+    }
     UI.closeViewerSearchBtn.addEventListener('click', () => {
         UI.viewerQuickSearchBar.classList.add('hidden');
     });
