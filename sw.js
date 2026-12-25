@@ -1,9 +1,9 @@
-const CACHE_NAME = 'hymn-558-v5';
+const CACHE_NAME = 'hymn-558-v6';
 const ASSETS = [
   './',
   'index.html',
-  'style.css?v=4',
-  'app.js?v=5',
+  'style.css?v=6',
+  'app.js?v=6',
   'hymns.js',
   'topics.js',
   'manifest.json',

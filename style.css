@@ -1957,3 +1957,30 @@ body:not(.dark-mode) .nav-badge {
     font-weight: 600;
     color: var(--danger);
 }
+
+/* 유튜브 연결 버튼 */
+.row-action-btn {
+    width: 31px;
+    height: 31px;
+    text-decoration: none;
+}
+
+.row-yt-btn {
+    opacity: 0.52;
+    color: var(--text-secondary);
+}
+
+.hymn-row:hover .row-yt-btn {
+    opacity: 1;
+}
+
+.row-yt-btn:hover,
+.youtube-btn:hover {
+    color: #F06A60 !important;
+    background: rgba(240, 106, 96, 0.14) !important;
+}
+
+.youtube-btn {
+    text-decoration: none;
+    color: var(--gold-dim);
+}

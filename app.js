@@ -63,6 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
         })(),
         viewMode: localStorage.getItem('hymn_viewMode') || 'score', // 'score' | 'lyrics'
         lyricsFontSize: parseInt(localStorage.getItem('hymn_lyricsFontSize') || '20', 10),
+        youtubeMode: localStorage.getItem('hymn_youtubeMode') || 'default', // 'default' | 'mr' | 'choir'
 
         // 콘티 추가 모달 상태
         contiAddRole: '찬송'
@@ -142,6 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
         viewerBackBtn: document.getElementById('viewerBackBtn'),
         viewerTitle: document.getElementById('viewerTitle'),
         viewerSub: document.getElementById('viewerSub'),
+        viewerYoutubeBtn: document.getElementById('viewerYoutubeBtn'),
         viewerQuickSearchBtn: document.getElementById('viewerQuickSearchBtn'),
         viewerQuickSearchBar: document.getElementById('viewerQuickSearchBar'),
         viewerSearchInput: document.getElementById('viewerSearchInput'),
@@ -194,6 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
         scoreToneSelect: document.getElementById('scoreToneSelect'),
         fitModeSelect: document.getElementById('fitModeSelect'),
         chordsToggle: document.getElementById('chordsToggle'),
+        youtubeModeSelect: document.getElementById('youtubeModeSelect'),
 
         toast: document.getElementById('toast')
     };
@@ -250,6 +253,17 @@ document.addEventListener('DOMContentLoaded', () => {
         if (newNo) parts.push(`새 ${newNo}장`);
         if (hymn.topicLabel) parts.push(hymn.topicLabel);
         return parts.join(' · ');
+    }
+
+    function buildYoutubeSearchUrl(hymn) {
+        if (!hymn) return 'https://www.youtube.com/';
+        const suffix = state.youtubeMode === 'mr'
+            ? ' 피아노 반주'
+            : state.youtubeMode === 'choir'
+                ? ' 찬양'
+                : '';
+        const query = `통일찬송가 ${hymn.no}장 ${hymn.title}${suffix}`;
+        return `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
     }
 
     function updateNavBadges() {
@@ -590,6 +604,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     ${snippet ? `<div class="hymn-lyrics-hit">${escapeHtml(snippet)}</div>` : ''}
                 </div>
                 <div class="hymn-row-actions">
+                    <a class="row-action-btn row-yt-btn" href="${buildYoutubeSearchUrl(hymn)}" target="_blank" rel="noopener noreferrer" data-yt-link="true" title="유튜브에서 이 찬송가 듣기" aria-label="유튜브에서 듣기">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2.5" y="5.5" width="19" height="13" rx="3.5"></rect>
+                            <polygon points="10 9.3 15.5 12 10 14.7 10 9.3" fill="currentColor" stroke="none"></polygon>
+                        </svg>
+                    </a>
                     <button type="button" class="row-action-btn conti-add-btn ${inConti ? 'in-conti' : ''}" data-conti-no="${hymn.no}" title="${inConti ? '현재 콘티에 담겨 있음' : '예배 콘티에 추가'}" aria-label="콘티에 추가">
                         ${inConti
                             ? '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>'
@@ -1059,6 +1079,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!hymn) return;
         UI.viewerTitle.textContent = `${hymn.no}장 ${hymn.title}`;
         UI.viewerSub.textContent = formatMetaLine(hymn);
+        if (UI.viewerYoutubeBtn) {
+            UI.viewerYoutubeBtn.href = buildYoutubeSearchUrl(hymn);
+            UI.viewerYoutubeBtn.title = `유튜브에서 '${hymn.no}장 ${hymn.title}' 찾기`;
+        }
         UI.viewerFavBtn.classList.toggle('active', state.favorites.includes(hymn.no));
         UI.viewerContiBtn.classList.toggle('active', isInActiveConti(hymn.no));
 
@@ -1204,6 +1228,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 찬송가 리스트 클릭 (찾기 & 즐겨찾기 공용 핸들러)
     function handleHymnListClick(e) {
+        if (e.target.closest('[data-yt-link]')) {
+            e.stopPropagation();
+            return;
+        }
         const favBtn = e.target.closest('[data-fav-no]');
         if (favBtn) {
             e.stopPropagation();
@@ -1594,6 +1622,7 @@ document.addEventListener('DOMContentLoaded', () => {
         UI.scoreToneSelect.value = state.scoreTone;
         UI.fitModeSelect.value = state.displayMode;
         UI.chordsToggle.checked = state.chordsEnabled;
+        if (UI.youtubeModeSelect) UI.youtubeModeSelect.value = state.youtubeMode;
         UI.settingsOverlay.classList.remove('hidden');
     });
     UI.closeSettingsBtn.addEventListener('click', () => UI.settingsOverlay.classList.add('hidden'));
@@ -1609,6 +1638,20 @@ document.addEventListener('DOMContentLoaded', () => {
         localStorage.setItem('hymn_chordsEnabled', String(state.chordsEnabled));
         if (state.currentHymn && state.viewMode === 'score') renderScore(state.currentHymn);
     });
+    if (UI.youtubeModeSelect) {
+        UI.youtubeModeSelect.addEventListener('change', (e) => {
+            state.youtubeMode = e.target.value;
+            try {
+                localStorage.setItem('hymn_youtubeMode', state.youtubeMode);
+            } catch {}
+            renderActiveView();
+            if (state.currentHymn && !UI.viewerView.classList.contains('hidden')) {
+                updateViewerHeader();
+            }
+            const names = { default: '기본 (찬송가 전체)', mr: '피아노 반주 (MR)', choir: '찬양 · 성가대' };
+            showToast(`유튜브 검색: ${names[state.youtubeMode] || '기본'}`);
+        });
+    }
 
     // 전용 초대 링크 복사
     const copyInviteLinkBtn = document.getElementById('copyInviteLinkBtn');

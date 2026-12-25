@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
-    <link rel="stylesheet" href="style.css?v=4">
+    <link rel="stylesheet" href="style.css?v=6">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" href="icon.png">
     <link rel="apple-touch-icon" href="icon.png">
@@ -263,6 +263,12 @@
                     <div id="viewerSub" class="viewer-sub">새 1장 · 송영, 예배</div>
                 </div>
                 <div class="viewer-header-actions">
+                    <a id="viewerYoutubeBtn" class="ghost-icon-btn small youtube-btn" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" title="유튜브에서 듣기" aria-label="유튜브에서 듣기">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2.5" y="5.5" width="19" height="13" rx="3.5"></rect>
+                            <polygon points="10 9.3 15.5 12 10 14.7 10 9.3" fill="currentColor" stroke="none"></polygon>
+                        </svg>
+                    </a>
                     <button id="viewerQuickSearchBtn" class="ghost-icon-btn small" type="button" title="빠른 번호 이동" aria-label="빠른 번호 이동">
                         <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                             <circle cx="11" cy="11" r="7"></circle>
@@ -484,6 +490,17 @@
                     </div>
                     <div class="setting-row">
                         <div class="setting-info">
+                            <div class="setting-title">유튜브 검색 방식</div>
+                            <div class="setting-desc">유튜브 버튼 클릭 시 기본 검색 키워드</div>
+                        </div>
+                        <select id="youtubeModeSelect" class="setting-select">
+                            <option value="default">기본 (찬송가 전체)</option>
+                            <option value="mr">피아노 반주 (MR)</option>
+                            <option value="choir">찬양 · 성가대</option>
+                        </select>
+                    </div>
+                    <div class="setting-row">
+                        <div class="setting-info">
                             <div class="setting-title">전용 초대 링크</div>
                             <div class="setting-desc">링크를 가진 사람만 접속할 수 있는 전용 주소</div>
                         </div>
@@ -499,6 +516,6 @@
 
     <script src="hymns.js"></script>
     <script src="topics.js"></script>
-    <script src="app.js?v=5"></script>
+    <script src="app.js?v=6"></script>
 </body>
 </html>
