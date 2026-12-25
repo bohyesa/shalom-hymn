@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
-    <link rel="stylesheet" href="style.css?v=6">
+    <link rel="stylesheet" href="style.css?v=7">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" href="icon.png">
     <link rel="apple-touch-icon" href="icon.png">
@@ -262,31 +262,6 @@
                     <div id="viewerTitle" class="viewer-title">1장 만복의 근원 하나님</div>
                     <div id="viewerSub" class="viewer-sub">새 1장 · 송영, 예배</div>
                 </div>
-                <div class="viewer-header-actions">
-                    <a id="viewerYoutubeBtn" class="ghost-icon-btn small youtube-btn" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" title="유튜브에서 듣기" aria-label="유튜브에서 듣기">
-                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="2.5" y="5.5" width="19" height="13" rx="3.5"></rect>
-                            <polygon points="10 9.3 15.5 12 10 14.7 10 9.3" fill="currentColor" stroke="none"></polygon>
-                        </svg>
-                    </a>
-                    <button id="viewerQuickSearchBtn" class="ghost-icon-btn small" type="button" title="빠른 번호 이동" aria-label="빠른 번호 이동">
-                        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                            <circle cx="11" cy="11" r="7"></circle>
-                            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
-                        </svg>
-                    </button>
-                    <button id="viewerContiBtn" class="ghost-icon-btn small" type="button" title="예배 콘티에 추가" aria-label="예배 콘티에 추가">
-                        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                            <line x1="12" y1="5" x2="12" y2="19"></line>
-                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                        </svg>
-                    </button>
-                    <button id="viewerFavBtn" class="ghost-icon-btn small" type="button" title="즐겨찾기" aria-label="즐겨찾기">
-                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
-                            <polygon points="12 2.6 15.05 8.78 21.88 9.78 16.94 14.6 18.1 21.4 12 18.19 5.9 21.4 7.06 14.6 2.12 9.78 8.95 8.78 12 2.6"></polygon>
-                        </svg>
-                    </button>
-                </div>
             </header>
 
             <!-- 뷰어 내부 빠른 검색 바 (토글형) -->
@@ -335,49 +310,81 @@
 
             <!-- 뷰어 하단 컨트롤 바 -->
             <footer class="viewer-footer">
-                <button id="prevBtn" class="viewer-nav-btn" type="button" title="이전 곡" aria-label="이전 곡">
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="15 18 9 12 15 6"></polyline>
-                    </svg>
-                </button>
-
-                <div class="viewer-center-controls">
-                    <button id="viewModeToggleBtn" class="viewer-pill-btn" type="button" title="악보 / 가사 전환">
-                        <svg id="lyricsViewIcon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                            <line x1="4" y1="7" x2="20" y2="7"></line>
-                            <line x1="4" y1="12" x2="16" y2="12"></line>
-                            <line x1="4" y1="17" x2="13" y2="17"></line>
-                        </svg>
-                        <svg id="scoreViewIcon" class="hidden" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"></path>
-                        </svg>
-                        <span id="viewModeLabel">가사</span>
-                    </button>
-
-                    <button id="scoreToneBtn" class="viewer-pill-btn" type="button" title="악보 색상 전환 (야간/미색/원본)">
+                <div id="viewerScoreStrip" class="viewer-score-strip">
+                    <button id="scoreToneBtn" class="viewer-pill-btn compact" type="button" title="악보 색상 전환 (야간/미색/원본)">
                         <span id="scoreToneDot" class="tone-dot tone-night"></span>
                         <span id="scoreToneLabel">야간</span>
                     </button>
 
-                    <button id="fitToggleBtn" class="viewer-pill-btn" type="button" title="화면 맞춤 방식 전환">
-                        <svg id="fitIconWidth" class="hidden" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                    <button id="fitToggleBtn" class="viewer-pill-btn compact" type="button" title="화면 맞춤 방식 전환">
+                        <svg id="fitIconWidth" class="hidden" viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
                             <path d="M4 9h2v6H4zm14 0h2v6h-2zM8 13h8v-2H8z"/>
                         </svg>
-                        <svg id="fitIconEntire" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                        <svg id="fitIconEntire" viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
                             <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
                         </svg>
-                        <svg id="fitIconImmersive" class="hidden" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                        <svg id="fitIconImmersive" class="hidden" viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
                             <path d="M5 5h5V3H3v7h2V5zm14 0v5h2V3h-7v2h5zm0 14h-5v2h7v-7h-2v5zM5 14H3v7h7v-2H5v-5z"/>
                         </svg>
                         <span id="fitModeLabel">맞춤</span>
                     </button>
                 </div>
 
-                <button id="nextBtn" class="viewer-nav-btn" type="button" title="다음 곡" aria-label="다음 곡">
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="9 18 15 12 9 6"></polyline>
-                    </svg>
-                </button>
+                <div class="viewer-footer-main">
+                    <button id="prevBtn" class="viewer-nav-btn" type="button" title="이전 곡" aria-label="이전 곡">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                    </button>
+
+                    <div class="viewer-center-controls">
+                        <button id="viewModeToggleBtn" class="viewer-pill-btn" type="button" title="악보 / 가사 전환">
+                            <svg id="lyricsViewIcon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                <line x1="4" y1="7" x2="20" y2="7"></line>
+                                <line x1="4" y1="12" x2="16" y2="12"></line>
+                                <line x1="4" y1="17" x2="13" y2="17"></line>
+                            </svg>
+                            <svg id="scoreViewIcon" class="hidden" viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+                                <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"></path>
+                            </svg>
+                            <span id="viewModeLabel">가사</span>
+                        </button>
+
+                        <span class="viewer-footer-divider" aria-hidden="true"></span>
+
+                        <div class="viewer-footer-actions">
+                            <a id="viewerYoutubeBtn" class="ghost-icon-btn small youtube-btn" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" title="유튜브에서 듣기" aria-label="유튜브에서 듣기">
+                                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="2.5" y="5.5" width="19" height="13" rx="3.5"></rect>
+                                    <polygon points="10 9.3 15.5 12 10 14.7 10 9.3" fill="currentColor" stroke="none"></polygon>
+                                </svg>
+                            </a>
+                            <button id="viewerQuickSearchBtn" class="ghost-icon-btn small" type="button" title="빠른 번호 이동" aria-label="빠른 번호 이동">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                    <circle cx="11" cy="11" r="7"></circle>
+                                    <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+                                </svg>
+                            </button>
+                            <button id="viewerContiBtn" class="ghost-icon-btn small" type="button" title="예배 콘티에 추가" aria-label="예배 콘티에 추가">
+                                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                </svg>
+                            </button>
+                            <button id="viewerFavBtn" class="ghost-icon-btn small" type="button" title="즐겨찾기" aria-label="즐겨찾기">
+                                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+                                    <polygon points="12 2.6 15.05 8.78 21.88 9.78 16.94 14.6 18.1 21.4 12 18.19 5.9 21.4 7.06 14.6 2.12 9.78 8.95 8.78 12 2.6"></polygon>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button id="nextBtn" class="viewer-nav-btn" type="button" title="다음 곡" aria-label="다음 곡">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </button>
+                </div>
             </footer>
         </section>
 
@@ -516,6 +523,6 @@
 
     <script src="hymns.js"></script>
     <script src="topics.js"></script>
-    <script src="app.js?v=6"></script>
+    <script src="app.js?v=7"></script>
 </body>
 </html>

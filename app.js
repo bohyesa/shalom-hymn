@@ -169,6 +169,7 @@ document.addEventListener('DOMContentLoaded', () => {
         lyricsViewIcon: document.getElementById('lyricsViewIcon'),
         scoreViewIcon: document.getElementById('scoreViewIcon'),
         viewModeLabel: document.getElementById('viewModeLabel'),
+        viewerScoreStrip: document.getElementById('viewerScoreStrip'),
         scoreToneBtn: document.getElementById('scoreToneBtn'),
         scoreToneDot: document.getElementById('scoreToneDot'),
         scoreToneLabel: document.getElementById('scoreToneLabel'),
@@ -1061,6 +1062,7 @@ document.addEventListener('DOMContentLoaded', () => {
         UI.scoreViewIcon.classList.toggle('hidden', !isLyrics);
         UI.viewModeLabel.textContent = isLyrics ? '악보' : '가사';
 
+        if (UI.viewerScoreStrip) UI.viewerScoreStrip.classList.toggle('hidden', isLyrics);
         UI.scoreToneBtn.classList.toggle('hidden', isLyrics);
         UI.fitToggleBtn.classList.toggle('hidden', isLyrics);
 

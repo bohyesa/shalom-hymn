@@ -1387,22 +1387,36 @@ body:not(.dark-mode) .nav-badge {
 
 /* 뷰어 푸터 */
 .viewer-footer {
-    height: calc(64px + env(safe-area-inset-bottom));
-    padding: 0 14px env(safe-area-inset-bottom);
+    padding: 0 0 env(safe-area-inset-bottom);
     background: var(--bg-nav);
     border-top: 1px solid var(--border-subtle);
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    flex-direction: column;
     flex-shrink: 0;
     z-index: 20;
 }
 
+.viewer-score-strip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 7px 14px 2px;
+}
+
+.viewer-footer-main {
+    min-height: 58px;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
 .viewer-nav-btn {
-    width: 42px;
-    height: 42px;
-    border-radius: 13px;
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
     border: 1px solid var(--border-subtle);
     background: var(--bg-chip);
     color: var(--text-primary);
@@ -1425,14 +1439,40 @@ body:not(.dark-mode) .nav-badge {
 .viewer-center-controls {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     justify-content: center;
     flex: 1;
+    min-width: 0;
+}
+
+.viewer-footer-divider {
+    width: 1px;
+    height: 20px;
+    background: var(--border-subtle);
+    flex-shrink: 0;
+}
+
+.viewer-footer-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+.viewer-footer-actions .ghost-icon-btn.small {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+}
+
+#viewerFavBtn.active svg {
+    fill: var(--gold);
+    stroke: var(--gold);
 }
 
 .viewer-pill-btn {
-    height: 38px;
-    padding: 0 13px;
+    height: 36px;
+    padding: 0 12px;
     border-radius: 999px;
     border: 1px solid var(--border-subtle);
     background: var(--bg-chip);
@@ -1441,10 +1481,17 @@ body:not(.dark-mode) .nav-badge {
     font-weight: 600;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     cursor: pointer;
     white-space: nowrap;
+    flex-shrink: 0;
     transition: all 0.18s ease;
+}
+
+.viewer-pill-btn.compact {
+    height: 30px;
+    padding: 0 11px;
+    font-size: 12px;
 }
 
 .viewer-pill-btn:hover {
