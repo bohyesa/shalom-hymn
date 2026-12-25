@@ -9,14 +9,17 @@ document.addEventListener('DOMContentLoaded', () => {
         {
             id: 'conti-default-1',
             name: '주일 예배 콘티',
-            items: [
-                { no: 1, role: '입례송' },
-                { no: 40, role: '경배' },
-                { no: 405, role: '찬송' },
-                { no: 550, role: '축도송' }
-            ]
+            items: []
         }
     ];
+
+    function isLegacySampleConti(contis) {
+        if (!Array.isArray(contis) || contis.length !== 1) return false;
+        const c = contis[0];
+        if (!c || c.id !== 'conti-default-1' || !Array.isArray(c.items) || c.items.length !== 4) return false;
+        const sig = c.items.map((it) => `${it.no}:${it.role || ''}`).join(',');
+        return sig === '1:입례송,40:경배,405:찬송,550:축도송';
+    }
 
     function loadJSON(key, fallback) {
         try {
@@ -31,7 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
         activeTab: 'search', // 'search' | 'favorites' | 'conti'
         currentHymn: null,
         favorites: loadJSON('hymn_favs', []),
-        contis: loadJSON('hymn_contis_v1', DEFAULT_CONTIS),
+        contis: loadJSON('hymn_contis_v1', JSON.parse(JSON.stringify(DEFAULT_CONTIS))),
         activeContiId: localStorage.getItem('hymn_activeContiId') || 'conti-default-1',
         contiPlayMode: false,
         contiPlayIndex: 0,
@@ -65,8 +68,11 @@ document.addEventListener('DOMContentLoaded', () => {
         contiAddRole: '찬송'
     };
 
-    if (!Array.isArray(state.contis) || state.contis.length === 0) {
+    if (!Array.isArray(state.contis) || state.contis.length === 0 || isLegacySampleConti(state.contis)) {
         state.contis = JSON.parse(JSON.stringify(DEFAULT_CONTIS));
+        try {
+            localStorage.setItem('hymn_contis_v1', JSON.stringify(state.contis));
+        } catch {}
     }
     if (!state.contis.some((c) => c.id === state.activeContiId)) {
         state.activeContiId = state.contis[0].id;
@@ -215,13 +221,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function saveFavorites() {
-        localStorage.setItem('hymn_favs', JSON.stringify(state.favorites));
+        try {
+            localStorage.setItem('hymn_favs', JSON.stringify(state.favorites));
+        } catch {}
         updateNavBadges();
     }
 
     function saveContis() {
-        localStorage.setItem('hymn_contis_v1', JSON.stringify(state.contis));
-        localStorage.setItem('hymn_activeContiId', state.activeContiId);
+        try {
+            localStorage.setItem('hymn_contis_v1', JSON.stringify(state.contis));
+            localStorage.setItem('hymn_activeContiId', state.activeContiId);
+        } catch {}
         updateNavBadges();
     }
 
@@ -710,6 +720,23 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function toggleHymnInActiveConti(no, role = '찬송') {
+        const conti = getActiveConti();
+        if (!conti) return;
+        const existingIdx = conti.items.findIndex((item) => item.no === no);
+        if (existingIdx > -1) {
+            conti.items.splice(existingIdx, 1);
+            saveContis();
+            showToast(`'${conti.name}'에서 ${no}장 제거됨`);
+            renderActiveView();
+            if (state.currentHymn && state.currentHymn.no === no) {
+                updateViewerHeader();
+            }
+            return;
+        }
+        addHymnToActiveConti(no, role);
+    }
+
     function renderContiTab() {
         const activeConti = getActiveConti();
         UI.brandAccentText.textContent = String(state.contis.length);
@@ -1186,7 +1213,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const contiBtn = e.target.closest('[data-conti-no]');
         if (contiBtn) {
             e.stopPropagation();
-            addHymnToActiveConti(parseInt(contiBtn.dataset.contiNo, 10), '찬송');
+            toggleHymnInActiveConti(parseInt(contiBtn.dataset.contiNo, 10), '찬송');
             return;
         }
         const row = e.target.closest('.hymn-row');
@@ -1418,7 +1445,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (state.currentHymn) toggleFavorite(state.currentHymn.no);
     });
     UI.viewerContiBtn.addEventListener('click', () => {
-        if (state.currentHymn) addHymnToActiveConti(state.currentHymn.no, '찬송');
+        if (state.currentHymn) toggleHymnInActiveConti(state.currentHymn.no, '찬송');
     });
 
     UI.viewerQuickSearchBtn.addEventListener('click', () => {
