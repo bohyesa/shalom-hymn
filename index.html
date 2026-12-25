@@ -3,26 +3,41 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
-    <title>통일찬송가 558 — 검색부터 예배 콘티까지</title>
-    <meta name="description" content="통일찬송가 558곡 전곡 수록. 번호·제목·초성·주제·새찬송가 대조 검색과 즐겨찾기, 예배 콘티 관리까지 지원하는 모바일 최적화 웹 앱">
-
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="통일찬송가 558">
-    <meta property="og:description" content="번호·제목·주제로 찾아 예배 콘티까지. 통일찬송가 558곡 전곡 악보 및 가사 웹 앱">
-    <meta property="og:image" content="icon.png">
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+    <title>통일찬송가 558</title>
+    <meta name="description" content="초대 링크 전용 페이지">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
-    <link rel="stylesheet" href="style.css?v=3">
+    <link rel="stylesheet" href="style.css?v=4">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" href="icon.png">
     <link rel="apple-touch-icon" href="icon.png">
     <meta name="theme-color" content="#120F0B">
 </head>
 <body class="dark-mode">
-    <div id="app">
+    <!-- 초대 링크 전용 접근 게이트 -->
+    <div id="accessGate" class="access-gate hidden" role="dialog" aria-modal="true" aria-label="초대 링크 확인">
+        <div class="gate-card">
+            <div class="gate-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="11" width="16" height="10" rx="2.5"></rect>
+                    <path d="M8 11V7.5a4 4 0 0 1 8 0V11"></path>
+                </svg>
+            </div>
+            <h1 class="gate-title">초대 링크 전용</h1>
+            <p class="gate-desc">공유받은 전용 링크로 접속하거나<br>전달받은 초대 코드를 입력해 주세요.</p>
+            <form id="gateForm" class="gate-form" autocomplete="off">
+                <input type="password" id="gateKeyInput" class="gate-input" placeholder="초대 코드 입력" autocomplete="off" spellcheck="false">
+                <button type="submit" class="gold-primary-btn gate-submit-btn">입장하기</button>
+            </form>
+            <p id="gateError" class="gate-error hidden">유효하지 않은 초대 링크 또는 코드입니다.</p>
+        </div>
+    </div>
+
+    <div id="app" class="hidden">
         <!-- ===================== 메인 쉘 (찾기 / 즐겨찾기 / 예배 콘티) ===================== -->
         <div id="mainShell" class="main-shell">
             <!-- 상단 헤더 -->
@@ -467,6 +482,13 @@
                             <span class="slider"></span>
                         </label>
                     </div>
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-title">전용 초대 링크</div>
+                            <div class="setting-desc">링크를 가진 사람만 접속할 수 있는 전용 주소</div>
+                        </div>
+                        <button id="copyInviteLinkBtn" class="subtle-action-btn" type="button">링크 복사</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -477,6 +499,6 @@
 
     <script src="hymns.js"></script>
     <script src="topics.js"></script>
-    <script src="app.js?v=3"></script>
+    <script src="app.js?v=4"></script>
 </body>
 </html>

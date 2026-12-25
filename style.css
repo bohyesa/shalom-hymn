@@ -1864,3 +1864,96 @@ body:not(.dark-mode) .nav-badge {
         align-items: center;
     }
 }
+
+/* ==========================================================================
+   초대 링크 전용 게이트
+   ========================================================================== */
+.access-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background-color: var(--bg-canvas);
+    background-image: var(--bg-canvas-glow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.gate-card {
+    width: 100%;
+    max-width: 380px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-card);
+    border-radius: 24px;
+    padding: 34px 26px 28px;
+    text-align: center;
+    box-shadow: var(--shadow-card);
+}
+
+.gate-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 18px;
+    background: var(--gold-soft);
+    border: 1px solid var(--gold-border);
+    color: var(--gold);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+}
+
+.gate-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text-primary);
+    letter-spacing: -0.025em;
+}
+
+.gate-desc {
+    margin: 9px 0 22px;
+    font-size: 13.8px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+}
+
+.gate-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.gate-input {
+    width: 100%;
+    height: 48px;
+    border-radius: 14px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-size: 15px;
+    padding: 0 16px;
+    outline: none;
+    text-align: center;
+    letter-spacing: 0.04em;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gate-input:focus {
+    border-color: var(--gold-border);
+    box-shadow: 0 0 0 3px rgba(231, 183, 107, 0.1);
+}
+
+.gate-submit-btn {
+    width: 100%;
+    height: 46px;
+    flex: none;
+}
+
+.gate-error {
+    margin: 12px 0 0;
+    font-size: 12.8px;
+    font-weight: 600;
+    color: var(--danger);
+}

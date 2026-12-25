@@ -1583,10 +1583,126 @@ document.addEventListener('DOMContentLoaded', () => {
         if (state.currentHymn && state.viewMode === 'score') renderScore(state.currentHymn);
     });
 
+    // 전용 초대 링크 복사
+    const copyInviteLinkBtn = document.getElementById('copyInviteLinkBtn');
+    if (copyInviteLinkBtn) {
+        copyInviteLinkBtn.addEventListener('click', async () => {
+            const savedKey = localStorage.getItem('hymn_access_key_v1') || '';
+            if (!savedKey) return;
+            const inviteUrl = `${location.origin}${location.pathname}?key=${encodeURIComponent(savedKey)}`;
+            try {
+                await navigator.clipboard.writeText(inviteUrl);
+                showToast('전용 초대 링크가 복사되었습니다');
+            } catch {
+                showToast('링크 복사에 실패했습니다');
+            }
+        });
+    }
+
+    // =========================================================================
+    // 초대 링크 전용 접근 검증 (SHA-256 해시 대조 — 평문 키 미노출)
+    // =========================================================================
+    const ACCESS_HASH = '66463b7dc92c45e1089d2ef084c14a80b1706798d550ff273160db06b7006420';
+    const ACCESS_STORAGE_KEY = 'hymn_access_key_v1';
+
+    function sha256Fallback(ascii) {
+        const rightRotate = (v, amt) => (v >>> amt) | (v << (32 - amt));
+        const maxWord = Math.pow(2, 32);
+        let result = '';
+        const words = [];
+        const asciiBitLength = ascii.length * 8;
+        const hash = [];
+        const k = [];
+        let primeCounter = 0;
+        const isComposite = {};
+        for (let candidate = 2; primeCounter < 64; candidate++) {
+            if (!isComposite[candidate]) {
+                for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+                hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
+                k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+            }
+        }
+        ascii += '\x80';
+        while ((ascii.length % 64) - 56) ascii += '\x00';
+        for (let i = 0; i < ascii.length; i++) {
+            const j = ascii.charCodeAt(i);
+            words[i >> 2] |= j << (((3 - i) % 4) * 8);
+        }
+        words[words.length] = (asciiBitLength / maxWord) | 0;
+        words[words.length] = asciiBitLength;
+        for (let j = 0; j < words.length;) {
+            const w = words.slice(j, (j += 16));
+            const oldHash = hash.slice(0);
+            for (let i = 0; i < 64; i++) {
+                const w15 = w[i - 15], w2 = w[i - 2];
+                const a = hash[0], e = hash[4];
+                const temp1 = hash[7]
+                    + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+                    + ((e & hash[5]) ^ ((~e) & hash[6]))
+                    + k[i]
+                    + (w[i] = (i < 16) ? w[i] : (
+                        w[i - 16]
+                        + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+                        + w[i - 7]
+                        + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+                    ) | 0);
+                const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+                    + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+                hash.unshift((temp1 + temp2) | 0);
+                hash[4] = (hash[4] + temp1) | 0;
+                hash.pop();
+            }
+            for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+        }
+        for (let i = 0; i < 8; i++) {
+            for (let j = 3; j + 1; j--) {
+                const b = (hash[i] >> (j * 8)) & 255;
+                result += (b < 16 ? '0' : '') + b.toString(16);
+            }
+        }
+        return result;
+    }
+
+    async function sha256Hex(str) {
+        if (window.crypto && window.crypto.subtle) {
+            try {
+                const buf = new TextEncoder().encode(str);
+                const digest = await window.crypto.subtle.digest('SHA-256', buf);
+                return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+            } catch {
+                return sha256Fallback(str);
+            }
+        }
+        return sha256Fallback(str);
+    }
+
+    function extractInviteKeyFromUrl() {
+        const searchParams = new URLSearchParams(location.search);
+        const fromQuery = searchParams.get('key') || searchParams.get('k');
+        if (fromQuery) return fromQuery.trim();
+        if (location.hash) {
+            const hashStr = location.hash.replace(/^#/, '');
+            const hashParams = new URLSearchParams(hashStr.includes('=') ? hashStr : `key=${hashStr}`);
+            const fromHash = hashParams.get('key') || hashParams.get('k');
+            if (fromHash) return fromHash.trim();
+        }
+        return '';
+    }
+
+    async function verifyInviteKey(candidate) {
+        if (!candidate) return false;
+        const digest = await sha256Hex(candidate.trim());
+        return digest === ACCESS_HASH;
+    }
+
     // =========================================================================
     // 초기화
     // =========================================================================
+    let appInitialized = false;
     function init() {
+        if (appInitialized) return;
+        appInitialized = true;
+
         applyDarkMode(state.darkMode);
         applyScoreTone(state.scoreTone, false);
         applyLyricsFontSize();
@@ -1610,5 +1726,51 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    init();
+    async function bootstrapWithGate() {
+        const accessGate = document.getElementById('accessGate');
+        const gateForm = document.getElementById('gateForm');
+        const gateKeyInput = document.getElementById('gateKeyInput');
+        const gateError = document.getElementById('gateError');
+
+        const urlKey = extractInviteKeyFromUrl();
+        const savedKey = localStorage.getItem(ACCESS_STORAGE_KEY) || '';
+        const candidate = urlKey || savedKey;
+
+        if (candidate && await verifyInviteKey(candidate)) {
+            localStorage.setItem(ACCESS_STORAGE_KEY, candidate);
+            if (accessGate) accessGate.classList.add('hidden');
+            UI.app.classList.remove('hidden');
+            init();
+            return;
+        }
+
+        // 미인증 상태: 게이트 표시
+        UI.app.classList.add('hidden');
+        if (accessGate) accessGate.classList.remove('hidden');
+        if (urlKey && gateError) {
+            gateError.classList.remove('hidden');
+        }
+
+        if (gateForm) {
+            gateForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const entered = (gateKeyInput ? gateKeyInput.value : '').trim();
+                if (await verifyInviteKey(entered)) {
+                    localStorage.setItem(ACCESS_STORAGE_KEY, entered);
+                    if (gateError) gateError.classList.add('hidden');
+                    if (accessGate) accessGate.classList.add('hidden');
+                    UI.app.classList.remove('hidden');
+                    init();
+                } else {
+                    if (gateError) gateError.classList.remove('hidden');
+                    if (gateKeyInput) {
+                        gateKeyInput.value = '';
+                        gateKeyInput.focus();
+                    }
+                }
+            });
+        }
+    }
+
+    bootstrapWithGate();
 });

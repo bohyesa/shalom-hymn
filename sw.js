@@ -1,9 +1,9 @@
-const CACHE_NAME = 'hymn-558-v3';
+const CACHE_NAME = 'hymn-558-v4';
 const ASSETS = [
   './',
   'index.html',
-  'style.css?v=3',
-  'app.js?v=3',
+  'style.css?v=4',
+  'app.js?v=4',
   'hymns.js',
   'topics.js',
   'manifest.json',
@@ -25,7 +25,6 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// HTML/JS/CSS는 네트워크 우선(업데이트 즉시 반영), 악보 이미지(.gif)는 캐시 우선(오프라인 빠른 로딩)
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const reqUrl = new URL(event.request.url);
